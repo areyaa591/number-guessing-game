@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎯 Number Guessing Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --card: #1a1a2e;
+      --accent: #e94560;
+      --accent2: #f5a623;
+      --green: #2ecc71;
+      --blue: #3498db;
+      --text: #fffffe;
+      --muted: #a7a9be;
+      --border: #2d2d44;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(233,69,96,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(52,152,219,0.08) 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(233,69,96,0.5);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* ATTEMPTS BAR */
+    .attempts-section {
+      margin-bottom: 24px;
+    }
+    .attempts-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .attempts-label span:last-child {
+      color: var(--accent2);
+      font-weight: 800;
+    }
+    .progress-bar {
+      background: var(--border);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--green), var(--accent2));
+      transition: width 0.5s ease;
+      width: 100%;
+    }
+
+    /* MESSAGE BOX */
+    .message-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 24px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .message-box.low  { border-color: var(--blue);   color: var(--blue);   background: rgba(52,152,219,0.08); }
+    .message-box.high { border-color: var(--accent);  color: var(--accent); background: rgba(233,69,96,0.08); }
+    .message-box.won  { border-color: var(--green);  color: var(--green);  background: rgba(46,204,113,0.08); }
+    .message-box.lost { border-color: var(--accent);  color: var(--accent); background: rgba(233,69,96,0.12); }
+
+    /* INPUT AREA */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input[type="number"] {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1.3rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: var(--accent2);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* BUTTONS */
+    .btn {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-guess {
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 4px 20px rgba(233,69,96,0.35);
+    }
+    .btn-guess:hover { box-shadow: 0 6px 28px rgba(233,69,96,0.55); transform: translateY(-1px); }
+    .btn-guess:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-new {
+      width: 100%;
+      background: linear-gradient(135deg, #16213e, #0f3460);
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+      margin-top: 4px;
+    }
+    .btn-new:hover { background: var(--blue); color: white; }
+
+    /* RANGE HINT */
+    .range-hint {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 8px;
+    }
+    .range-chip {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .range-chip strong {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--accent2);
+    }
+
+    /* HISTORY */
+    .history-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 36px;
+    }
+    .history-chip {
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      animation: popIn 0.25s ease;
+    }
+    .history-chip.low  { background: rgba(52,152,219,0.15); color: var(--blue);   border: 1px solid rgba(52,152,219,0.3); }
+    .history-chip.high { background: rgba(233,69,96,0.15);  color: var(--accent); border: 1px solid rgba(233,69,96,0.3); }
+    .history-chip.won  { background: rgba(46,204,113,0.15); color: var(--green);  border: 1px solid rgba(46,204,113,0.3); }
+
+    @keyframes popIn {
+      from { transform: scale(0.6); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* WIN/LOSE ANIMATION */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60% { transform: translateX(-8px); }
+      40%,80% { transform: translateX(8px); }
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      40% { transform: translateY(-12px); }
+    }
+    .shake { animation: shake 0.5s ease; }
+    .bounce { animation: bounce 0.6s ease; }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0 18px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🎯 NUMBER<br>GUESSING</h1>
+    <p>Can you find the secret number?</p>
+  </div>
+
+  <div class="card" id="gameCard">
+
+    <!-- Attempts progress -->
+    <div class="attempts-section">
+      <div class="attempts-label">
+        <span>Attempts Left</span>
+        <span id="attemptsLeft">7 / 7</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Range chips -->
+    <div class="range-hint">
+      <div class="range-chip">Min <strong id="minVal">1</strong></div>
+      <div class="range-chip">Guess between 1–100</div>
+      <div class="range-chip">Max <strong id="maxVal">100</strong></div>
+    </div>
+
+    <!-- Message -->
+    <div class="message-box" id="messageBox">
+      Press <b>New Game</b> to start! 🎮
+    </div>
+
+    <!-- Input + Guess button -->
+    <div class="input-group">
+      <input type="number" id="guessInput" placeholder="?" min="1" max="100" disabled />
+      <button class="btn btn-guess" id="guessBtn" onclick="makeGuess()" disabled>Guess!</button>
+    </div>
+
+    <!-- New Game -->
+    <button class="btn btn-new" onclick="newGame()">🔄 New Game</button>
+
+    <hr class="divider"/>
+
+    <!-- History -->
+    <div class="history-title">Your Guesses</div>
+    <div class="history-list" id="historyList">
+      <span style="color:var(--border); font-size:0.85rem;">No guesses yet...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let attemptsLeft = 7;
+  let minHint = 1, maxHint = 100;
+  let guessHistory = [];
+
+  // Allow Enter key to submit
+  document.getElementById("guessInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") makeGuess();
+  });
+
+  async function newGame() {
+    const res = await fetch("/new_game", { method: "POST" });
+    const data = await res.json();
+
+    attemptsLeft = 7;
+    minHint = 1;
+    maxHint = 100;
+    guessHistory = [];
+
+    document.getElementById("attemptsLeft").textContent = "7 / 7";
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("progressFill").style.background = "linear-gradient(90deg, #2ecc71, #f5a623)";
+    document.getElementById("minVal").textContent = "1";
+    document.getElementById("maxVal").textContent = "100";
+    document.getElementById("historyList").innerHTML = '<span style="color:var(--border); font-size:0.85rem;">No guesses yet...</span>';
+    document.getElementById("guessInput").value = "";
+    document.getElementById("guessInput").disabled = false;
+    document.getElementById("guessBtn").disabled = false;
+
+    setMessage(data.message, "");
+    document.getElementById("guessInput").focus();
+  }
+
+  async function makeGuess() {
+    const input = document.getElementById("guessInput");
+    const guess = input.value.trim();
+
+    if (!guess) { shakeCard(); return; }
+
+    const res = await fetch("/guess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ guess: guess })
+    });
+    const data = await res.json();
+
+    if (data.status === "error") {
+      setMessage(data.message, "");
+      shakeCard();
+      return;
+    }
+
+    // Update attempts
+    if (data.attempts_left !== undefined) {
+      attemptsLeft = data.attempts_left;
+      const pct = (attemptsLeft / 7) * 100;
+      document.getElementById("attemptsLeft").textContent = `${attemptsLeft} / 7`;
+      document.getElementById("progressFill").style.width = pct + "%";
+      if (pct <= 28) document.getElementById("progressFill").style.background = "linear-gradient(90deg, #e74c3c, #c0392b)";
+      else if (pct <= 57) document.getElementById("progressFill").style.background = "linear-gradient(90deg, #f5a623, #e67e22)";
+    }
+
+    // Add to history
+    let chipClass = data.status;
+    let arrow = data.status === "low" ? "↑" : data.status === "high" ? "↓" : "✓";
+    guessHistory.push({ val: guess, cls: chipClass, arrow });
+    renderHistory();
+
+    // Update range hints
+    if (data.status === "low")  { minHint = Math.max(minHint, parseInt(guess) + 1); document.getElementById("minVal").textContent = minHint; }
+    if (data.status === "high") { maxHint = Math.min(maxHint, parseInt(guess) - 1); document.getElementById("maxVal").textContent = maxHint; }
+
+    setMessage(data.message, data.status);
+    input.value = "";
+
+    if (data.status === "won" || data.status === "lost") {
+      document.getElementById("guessInput").disabled = true;
+      document.getElementById("guessBtn").disabled = true;
+      if (data.status === "won") bounceCard();
+      else shakeCard();
+    } else {
+      input.focus();
+    }
+  }
+
+  function setMessage(msg, status) {
+    const box = document.getElementById("messageBox");
+    box.className = "message-box " + (status || "");
+    box.textContent = msg;
+  }
+
+  function renderHistory() {
+    const list = document.getElementById("historyList");
+    list.innerHTML = guessHistory.map(g =>
+      `<span class="history-chip ${g.cls}">${g.val} ${g.arrow}</span>`
+    ).join("");
+  }
+
+  function shakeCard() {
+    const c = document.getElementById("gameCard");
+    c.classList.remove("shake");
+    void c.offsetWidth;
+    c.classList.add("shake");
+  }
+  function bounceCard() {
+    const c = document.getElementById("gameCard");
+    c.classList.remove("bounce");
+    void c.offsetWidth;
+    c.classList.add("bounce");
+  }
+</script>
+
+</body>
+</html>
